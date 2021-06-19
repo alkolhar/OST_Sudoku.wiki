@@ -1,0 +1,34 @@
+## ### Konzepte
+Für dieses Projekt wurden hauptsächlich die Programmmuster MVC, Observer, Facade und Memento eingesetzt. Je nach gewünschter Funktionalität wurden die Muster abgewandelt implementiert. Dies beinhaltet zum Beispiel einen verringerten Funktionsumfang.
+Die Struktur beziehungsweise den Aufbau des Klassendiagramms wurde vor allem durch das MVC Muster bestimmt. 
+### 3.1	Verwendete Programmmuster
+Die vier angewendeten Programmuster wurden in einem Umfang eingebunden, wie es in der jeweiligen Implementation sinnvoll erschien. Dies bedeutet, dass nicht jedes Entwurfsmuster exakt der Definition der Gang of Four entspricht.
+Das MVC dient der Trennung von Manipulation, Verwaltung und Visualisierung der Daten. Vereinfachte Versionen der Entwurfsmuster Observer und Facade vereinfachen die Kommunikation zwischen den Paketen. Schliesslich ist noch Verhaltensmuster Memento eingebunden, welches für die Verwaltung der Spielstände verwendet wird.
+### 3.1.1	MVC
+Für das Projekt wurde das MVC-Pattern (Abb. 1) verwendet. Bei diesem Pattern sind die Darstellung, Speicherung und die Änderungsanfragen voneinander getrennt. Der Nutzer interagiert mit dem Controller. Dieser verarbeitet die entsprechenden GUI-Eingaben und ruft die dazugehörigen Methoden im Model auf. Im Model sind die Daten abgelegt und es stellt entsprechende Methoden zur Manipulierung dieser Daten zur Verfügung. Nach jeder Änderung teilt das Model der View mit, dass sich Daten verändert haben. Die View holt sich anschliessend die entsprechenden Daten und stellt diese dar damit der User diese interpretieren kann.
+
+### 3.1.2	Observer
+Für den Informationsaustausch zwischen dem Model und der View wird ein leicht abgewandeltes Observer-Pattern verwendet. Das Model nimmt dabei die Rolle des Observable ein und die View die Rolle des Observer. Da die Struktur statisch ist müssen keine Observer hinzugefügt oder entfernt werden. Daher wurden diese Funktionen nicht implementiert. Das Modell ruft die eine Updatefunktion in der View auf. Diese organisiert sich die benötigten Daten und verändert sich entsprechend. Ein dynamisches Verhalten ist dabei nicht vorgesehen oder erwünscht.
+### 3.1.3	Facade
+Controller, Model und View werden über ein Facade-Pattern angesprochen. Dieses stellt sicher, dass die einkommende Kommunikation über eindeutig definierte Pfade abläuft. Über Getter-Funktionen können auch auf Klassen hinter der Facade zugegriffen werden. Dieses Vorgehen wird zum Auslesen von Daten verwendet, zum Beispiel bei der Anknüpfung des Timers und der View mit dem Observer-Pattern.
+### 3.1.4	Memento
+Für die Funktion des Redo und Undo wurde das Memento-Pattern verwendet. Dieses kann Spielzustände abspeichern, verwalten und wiedergeben. Dadurch ist es möglich Eingaben und Manipulation wieder rückgängig zu machen. Nach jeder gültigen Eingabe des Nutzers wird ein Memento erstellt und abgelegt. Dadurch kann wieder bis zum Anfang des Spieles zurückgespult werden. Ebenso ist es durch dieses Pattern möglich wieder vorzuspulen, wenn in der Zwischenzeit keine Änderung vorgenommen wurde.
+ 
+## 3.2	Struktur der SW
+In Abb. 2 ist ein vereinfachtes Packetdiagramm der Applikation ersichtlich. Dies dient als Übersicht der Softwarestruktur. Die wichtigsten Komponenten werden in den folgenden Kapiteln beschrieben.
+
+### 3.2.1	Actor
+Ist der Nutzer des Sudoku-Programmes. Die Schnittstelle ist hier das Package «control». Die Ausgabe der Informationen geschieht über das Package «view». Beim Starten des Programmes ruft der Nutzer die Sudoku-Klasse im Package «start» auf. Diese kümmert sich um die Erstellung und Verknüpfung der Struktur.
+### 3.2.2	«enums»
+Statische Variablen, die für alle Klassen sichtbar sein müssen, werden als Enumeratoren in diesem Package abgelegt. Durch das Abstrahieren der Enums und statischen Variablen in dieses Package sind Anpassungen für alle Klassen gültig und es sind alle an einer Stelle konzentriert.
+### 3.2.3	«start»
+In diesem Package befindet sich nur die Klasse Sudoku. Diese beinhaltet den Einstiegspunkt (siehe Abb. 3) für das Programm. Sie übernimmt eine übergeordnete Konstruktorfunktion und setzt die einzelnen Klassen in einen definierten Anfangszustand.
+Die EventListener werden von der ControlMain erzeugt und in einer Hashtable abgelegt. Die Schlüssel dafür werden von den dazugehörigen Enums erzeugt. Diese Table wird anschliessend als Argument am Konstruktor der ViewMain mitgegeben. Diese kümmert sich um die entsprechenden Anbindungen. Am Schluss werden noch die Referenzen in den einzelnen Main-Klassen abgelegt.
+
+### 3.2.4	«control»
+Die Hauptaufgabe dieses Packages ist die Bereitstellung der benötigten Listener und die Verwaltung dieser. Jede Schnittstelle zum Actor befindet sich in diesem Package. Die einzelnen Listener implementieren ein entsprechendes EventListener-Interface und sind in den entsprechenden Objekten der View abgelegt. Wird ein Listener durch den Actor ausgelöst, holt sich dieser die entsprechende Main-Klasse und ruft dort die gewünschte Methode auf. ControlFieldGrid und ControlNumpad sind Klassen mit einer Container-Funktion. Sie dienen, um die einzelnen Listener mehrfach zu erzeugen und in der Hashtable abzulegen mit dem entsprechenden Key. Als Beispiel erzeugt ControlFieldGrid 81 controlFieldListener und legt diese mit einem einzigartigen Key in der Hashtable ab. Die Keys werden über die Enums mittels der Funktion getKey() erzeugt.
+### 3.2.5	«view»
+Die Hauptaufgabe diese Packages ist die Erzeugung der GUI und die Aktualisierung dieser. Bei der Erzeugung greift die ViewMain-Klasse auf die ActionListener aus der Hashtable zurück. Die einzelnen Listener werden mittels den entsprechenden Keys extrahiert und in die einzelnen GUI-Elemente eingepflegt. Die View als Ganzes besitzt zwei Hauptfunktionen. Die Update-Funktion ist über ein Observer-Pattern an das Model gebunden. Wird eine Änderung im Model bekannt gegeben wird sich die View entsprechend anpassen. Die doTick-Funktion dient, um den Timer aktuell zu halten. Der Timer läuft in einem eigenen Thread und ruft in bestimmten Zeitintervallen diese Funktion auf.
+### 3.2.6	«model»
+Das Model kümmert sich als ganzes um die Verwaltung der Daten. Die Optionen, Spielsession und die eigentlichen Spieldaten sind in einer einzelnen Klasse abgespeichert. Die Spieldaten werden in einem Grid, bestehend aus einzelnen Felder abgelegt. Jedes Feld speichert die eingetragene Zahl, den Anfangszustand, die Lösung und die eingetragenen Hilfszahlen ab. Das ModelGrid, welches die Felder als Datenfeld bereithält, kümmert sich um die eigentliche Manipulation der Felder. Diese Manipulationen werden durch die Mainklasse ausgelöst. In dieser werden von den EventListener Input-Funktionen aufgerufen. Am Ende jeder InputFunktion wird der View mitgeteilt, dass sich das Model verändert hat und sich die View updaten soll.
+ 
